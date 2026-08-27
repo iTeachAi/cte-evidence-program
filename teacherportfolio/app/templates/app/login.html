@@ -1,0 +1,19 @@
+{% extends "app/base.html" %}
+
+{% block title %}Log In | RBMS CTE{% endblock %}
+
+{% block head %}
+<style>
+    :root { --ink: #17332e; --paper: #fffdf6; --orange: #df6231; --gold: #efbd4d; --line: #d9d4c8; --muted: #61726d; } * { box-sizing: border-box; } body { margin: 0; color: var(--ink); background: radial-gradient(circle at 80% 0, rgba(239, 189, 77, .35), transparent 25rem), var(--paper); font-family: "Manrope", sans-serif; } main { max-width: 550px; margin: 0 auto; padding: 5rem 1.5rem; } a { color: var(--orange); font-weight: 700; } h1 { margin: 2rem 0 .8rem; font: 600 clamp(2.8rem, 7vw, 4.5rem)/.94 "Fraunces", serif; letter-spacing: -.06em; } p { color: var(--muted); line-height: 1.6; } form { margin-top: 2rem; padding: 1.7rem; border: 1px solid var(--line); border-radius: 1rem; } form p { margin: 0 0 1rem; } label { display: block; margin-bottom: .35rem; color: var(--ink); font-size: .85rem; font-weight: 700; } input { width: 100%; min-height: 3rem; padding: .65rem; border: 1px solid var(--line); border-radius: .45rem; font: inherit; } button { width: 100%; padding: .9rem; color: var(--paper); border: 0; border-radius: .45rem; background: var(--ink); cursor: pointer; font-weight: 700; } .errorlist { color: #a63725; font-size: .8rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<main>
+    <a href="{% url 'home' %}">Back to department</a>
+    <h1>Welcome back.</h1>
+    <p>Log in to add evidence and manage your portfolio.</p>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Log in</button></form>
+    <p>New to the department? <a href="{% url 'register' %}">Register your portfolio</a>.</p>
+</main>
+{% endblock %}

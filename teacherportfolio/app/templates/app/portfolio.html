@@ -1,0 +1,34 @@
+{% extends "app/base.html" %}
+
+{% block title %}{{ profile.display_name }} | RBMS CTE{% endblock %}
+
+{% block head %}
+<style>
+    :root { --ink: #17332e; --paper: #fffdf6; --orange: #df6231; --gold: #efbd4d; --mint: #d2e8da; --line: #d9d4c8; --muted: #61726d; } * { box-sizing: border-box; } body { margin: 0; color: var(--ink); background: var(--paper); font-family: "Manrope", sans-serif; } a { color: inherit; } main { max-width: 1140px; margin: 0 auto; padding: 2rem 1.5rem 5rem; } .back { color: var(--orange); font-size: .82rem; font-weight: 700; } .hero { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 2rem; align-items: end; padding: 4.5rem 0 3rem; border-bottom: 1px solid var(--line); } .portrait { width: 12rem; height: 12rem; object-fit: cover; border-radius: 50%; border: .55rem solid var(--mint); } .eyebrow { margin: 0 0 .8rem; color: var(--orange); font: 500 .7rem/1 "DM Mono", monospace; letter-spacing: .11em; text-transform: uppercase; } h1 { margin: 0; font: 600 clamp(3.4rem, 7vw, 6.5rem)/.88 "Fraunces", serif; letter-spacing: -.07em; } .intro { max-width: 38rem; margin: 1.2rem 0 0; color: var(--muted); line-height: 1.65; } .classes { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.2rem; } .class-name { padding: .35rem .5rem; color: var(--ink); border-radius: .25rem; background: var(--mint); font: 500 .67rem/1 "DM Mono", monospace; letter-spacing: .04em; } .button { display: inline-block; margin-top: 1.4rem; padding: .8rem 1rem; color: var(--paper); border-radius: .4rem; background: var(--ink); font-size: .82rem; font-weight: 700; text-decoration: none; } .button:hover { background: var(--orange); } .secondary-button { margin-left: .45rem; color: var(--ink); background: var(--mint); } .section-header { display: flex; justify-content: space-between; align-items: baseline; margin: 3rem 0 1rem; } h2 { margin: 0; font: 600 2rem/1 "Fraunces", serif; letter-spacing: -.04em; } .count { color: var(--muted); font: 500 .68rem/1 "DM Mono", monospace; letter-spacing: .08em; text-transform: uppercase; } .year-filter { display: flex; align-items: center; gap: .5rem; margin: 0 0 1rem; } .year-filter label { color: var(--muted); font-size: .75rem; font-weight: 700; } .year-filter select { padding: .45rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--paper); font: 700 .75rem "Manrope", sans-serif; } .evidence-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; } .evidence { min-height: 19rem; overflow: hidden; border: 1px solid var(--line); border-radius: .7rem; background: #f6f2e9; } .evidence img { width: 100%; height: 11rem; object-fit: cover; } .evidence a { display: block; color: inherit; text-decoration: none; } .evidence-body { padding: 1rem; } .type { color: var(--orange); font: 500 .65rem/1 "DM Mono", monospace; letter-spacing: .1em; text-transform: uppercase; } h3 { margin: .65rem 0 0; font: 600 1.25rem/1.1 "Fraunces", serif; } .evidence:hover h3 { color: var(--orange); text-decoration: underline; } .empty { padding: 3rem; border: 1px dashed var(--line); color: var(--muted); text-align: center; } @media (max-width: 620px) { .hero { grid-template-columns: 1fr; } .portrait { width: 9rem; height: 9rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<main>
+    <a class="back" href="{% url 'home' %}">Back to RBMS CTE Department</a>
+    <section class="hero">
+        <img class="portrait" src="{{ profile.image.url }}" alt="{{ profile.display_name }}">
+        <div>
+            <p class="eyebrow">Educator portfolio</p>
+            <h1>{{ profile.display_name }}</h1>
+            <p class="intro">A collection of classroom evidence and standards-aligned instructional work.</p>
+            <div class="classes">{% for teaching_class in profile.teaching_classes.all %}<span class="class-name">{{ teaching_class.name }}</span>{% endfor %}</div>
+            {% if is_owner %}<a class="button" href="{% url 'my-evidence' %}">Add new evidence</a><a class="button secondary-button" href="{% url 'my-classes' %}">Manage classes</a>{% endif %}
+        </div>
+    </section>
+    <div class="section-header"><h2>{% if selected_year %}{{ selected_year.name }} evidence{% else %}Evidence{% endif %}</h2><span class="count">{{ evidence_items|length }} item{{ evidence_items|pluralize }}</span></div>
+    {% if years %}<form class="year-filter" method="get"><label for="year">School year</label><select id="year" name="year" onchange="this.form.submit()">{% for year in years %}<option value="{{ year.pk }}" {% if year == selected_year %}selected{% endif %}>{{ year.name }}{% if year.is_active %} (current){% endif %}</option>{% endfor %}</select></form>{% endif %}
+    <section class="evidence-grid">
+        {% for evidence in evidence_items %}
+        <article class="evidence"><a href="{% url 'evidence-detail' evidence.pk %}"><img src="{{ evidence.images.url }}" alt="{{ evidence.title }}"><div class="evidence-body"><span class="type">{{ evidence.get_type_display }}</span><h3>{{ evidence.title }}</h3></div></a></article>
+        {% empty %}
+        <div class="empty">{{ profile.display_name }} has not published evidence yet.</div>
+        {% endfor %}
+    </section>
+</main>
+{% endblock %}

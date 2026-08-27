@@ -1,0 +1,44 @@
+{% extends "app/base.html" %}
+
+{% block title %}Add Evidence | RBMS CTE{% endblock %}
+
+{% block head %}
+<style>
+    :root { --ink: #17332e; --paper: #fffdf6; --orange: #df6231; --gold: #efbd4d; --mint: #d2e8da; --line: #d9d4c8; --muted: #61726d; --red: #a63725; } * { box-sizing: border-box; } body { margin: 0; color: var(--ink); background: radial-gradient(circle at 90% 10%, rgba(239, 189, 77, .35), transparent 28rem), var(--paper); font-family: "Manrope", sans-serif; } main { max-width: 850px; margin: 0 auto; padding: 3rem 1.5rem 5rem; } a { color: var(--orange); font-weight: 700; } .eyebrow { margin: 2.5rem 0 .75rem; color: var(--orange); font: 500 .7rem/1 "DM Mono", monospace; letter-spacing: .1em; text-transform: uppercase; } h1 { margin: 0; font: 600 clamp(3rem, 7vw, 5.5rem)/.9 "Fraunces", serif; letter-spacing: -.065em; } .intro { max-width: 37rem; color: var(--muted); line-height: 1.65; } form { margin-top: 2rem; padding: clamp(1.2rem, 4vw, 2.3rem); border: 1px solid var(--line); border-radius: 1rem; background: rgba(255,253,246,.88); } .field { margin-bottom: 1.15rem; } label { display: block; margin-bottom: .4rem; font-size: .84rem; font-weight: 700; } input, select, textarea { width: 100%; min-height: 3rem; padding: .65rem .75rem; border: 1px solid var(--line); border-radius: .5rem; background: #f6f2e9; font: inherit; } textarea { min-height: 9rem; line-height: 1.55; resize: vertical; } input[type=file] { padding: .55rem; } .class-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .55rem; } .class-option { display: flex; align-items: center; gap: .5rem; margin: 0; padding: .6rem; border: 1px solid var(--line); border-radius: .4rem; background: #f6f2e9; font-size: .8rem; } .class-option input { width: auto; min-height: auto; padding: 0; } .help { margin: .4rem 0 0; color: var(--muted); font-size: .75rem; line-height: 1.45; } button { width: 100%; margin-top: .4rem; padding: 1rem; color: var(--paper); border: 0; border-radius: .5rem; background: var(--ink); cursor: pointer; font-weight: 700; } button:hover:not(:disabled) { background: var(--orange); } button:disabled { opacity: .65; } .status { display: none; margin-top: 1rem; padding: .75rem; border-radius: .4rem; font-size: .84rem; } .status.visible { display: block; } .status.pending { background: var(--mint); } .status.error { color: var(--red); background: #f9e5df; }
+</style>
+{% endblock %}
+
+{% block content %}
+<main>
+    <a href="{% url 'portfolio' user.username %}">Back to my portfolio</a>
+    <p class="eyebrow">New evidence{% if active_year %} | {{ active_year.name }}{% endif %}</p>
+    <h1>Show the work.</h1>
+    <p class="intro">Submit your lesson or assignment for {{ active_year.name }} standards analysis. When analysis finishes, you will be taken to its detail page.</p>
+    <form id="evidence-form" action="{% url 'evidence-create' %}" method="post" enctype="multipart/form-data">{% csrf_token %}
+        <div class="field"><label for="type">Evidence type</label><select id="type" name="type" required><option value="" selected disabled>Select one</option>{% for value, description in evidence_types %}<option value="{{ value }}">{{ value|title }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="title">Lesson or assignment name</label><input id="title" name="title" maxlength="255" required></div>
+        <div class="field"><label>Classes</label><div class="class-options">{% for teaching_class in teaching_classes %}<label class="class-option"><input type="checkbox" name="class_names" value="{{ teaching_class.pk }}">{{ teaching_class.name }}</label>{% empty %}<p class="help">Add classes to your profile before submitting evidence.</p>{% endfor %}</div></div>
+        <div class="field"><label for="description">Context and description</label><textarea id="description" name="description" required></textarea></div>
+        <div class="field"><label for="lesson_plan">Lesson plan or supporting document</label><input id="lesson_plan" type="file" name="lesson_plan" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt" required></div>
+        <div class="field"><label for="image">Evidence image</label><input id="image" type="file" name="image" accept="image/*" required><p class="help">The image and supporting document are sent to the standards-analysis workflow.</p></div>
+        <button id="submit" type="submit">Analyze and publish evidence</button><div id="status" class="status" role="status" aria-live="polite"></div>
+    </form>
+</main>
+<script>
+    const form = document.getElementById("evidence-form");
+    const submit = document.getElementById("submit");
+    const status = document.getElementById("status");
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault(); submit.disabled = true; submit.textContent = "Analyzing evidence...";
+        status.textContent = "Uploading your evidence and waiting for standards analysis."; status.className = "status visible pending";
+        try {
+            const response = await fetch(form.action, { method: "POST", body: new FormData(form) });
+            const payload = await response.json();
+            if (!response.ok) throw new Error(payload.error || Object.values(payload.errors || {}).join(" ") || "Unable to analyze evidence.");
+            window.location.assign(`/app/evidence/${payload.evidence_id}/`);
+        } catch (error) {
+            status.textContent = error.message; status.className = "status visible error"; submit.disabled = false; submit.textContent = "Analyze and publish evidence";
+        }
+    });
+</script>
+{% endblock %}

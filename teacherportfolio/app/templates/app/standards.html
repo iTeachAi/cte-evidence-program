@@ -1,0 +1,67 @@
+{% extends "app/base.html" %}
+
+{% block title %}Standards Library | RBMS CTE{% endblock %}
+
+{% block head %}
+<style>
+    :root { --ink: #18332e; --paper: #fffdf7; --line: #d8d2c5; --orange: #e96b32; --gold: #f2ba42; --mint: #d7ebe0; --muted: #61726d; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: radial-gradient(circle at 90% 0%, rgba(242, 186, 66, .35), transparent 28rem), var(--paper); font-family: "Manrope", sans-serif; }
+    main { max-width: 960px; margin: 0 auto; padding: 4.5rem 1.5rem; }
+    a { color: var(--orange); font-weight: 700; }
+    .eyebrow, .type-label { font: 500 .72rem/1 "DM Mono", monospace; letter-spacing: .1em; text-transform: uppercase; }
+    .eyebrow { color: var(--orange); }
+    h1 { margin: .65rem 0 .8rem; font: 600 clamp(2.4rem, 6vw, 4.4rem)/1 "Fraunces", serif; letter-spacing: -.05em; }
+    .intro { max-width: 650px; margin: 0 0 2.5rem; color: var(--muted); line-height: 1.6; }
+    .standard { margin-bottom: 1rem; overflow: hidden; border: 1px solid var(--line); border-radius: .9rem; background: rgba(255, 253, 247, .86); }
+    summary { display: flex; gap: 1rem; align-items: baseline; padding: 1.2rem 1.35rem; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: "+"; color: var(--orange); font: 500 1.4rem/1 "DM Mono", monospace; }
+    details[open] summary::before { content: "-"; }
+    .number { color: var(--orange); font: 500 .72rem/1 "DM Mono", monospace; letter-spacing: .08em; white-space: nowrap; }
+    .title { font: 600 1.05rem/1.35 "Fraunces", serif; }
+    .content { padding: 0 1.35rem 1.35rem; }
+    .type-group + .type-group { margin-top: 1.4rem; }
+    .type-label { display: inline-block; padding: .38rem .55rem; color: var(--ink); border-radius: .3rem; background: var(--mint); }
+    .lesson { margin-top: .7rem; padding: 1rem; border-left: 3px solid var(--gold); background: #f6f2e9; }
+    .lesson-link { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: .85rem; align-items: center; color: var(--ink); text-decoration: none; }
+    .lesson-link:hover .lesson-name { color: var(--orange); text-decoration: underline; }
+    .lesson-image { width: 5rem; height: 4rem; object-fit: cover; border-radius: .35rem; background: var(--mint); }
+    .lesson-name { display: block; font: 600 1.05rem/1.2 "Fraunces", serif; }
+    .lesson-meta { display: block; margin-top: .25rem; color: var(--muted); font-size: .75rem; }
+    .empty { padding: 2.5rem; border: 1px dashed var(--line); color: var(--muted); text-align: center; }
+    @media (max-width: 600px) { main { padding-top: 3rem; } summary { align-items: flex-start; } .number { padding-top: .2rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<main>
+    <a href="{% url 'home' %}">Back to evidence studio</a>
+    <p class="eyebrow">Standards library</p>
+    <h1>Evidence, organized by standard.</h1>
+    <p class="intro">Open a professional teaching standard to see each matching evidence item, grouped by its submitted type.</p>
+
+    {% for standard in standard_groups %}
+    <details class="standard">
+        <summary><span class="number">{{ standard.number }}</span><span class="title">{{ standard.title }}</span></summary>
+        <div class="content">
+            {% for evidence_type in standard.evidence_types %}
+            <section class="type-group">
+                <span class="type-label">{{ evidence_type.label }}</span>
+                {% for lesson in evidence_type.lessons %}
+                <article class="lesson">
+                    <a class="lesson-link" href="{% url 'evidence-detail' lesson.evidence.pk %}">
+                        <img class="lesson-image" src="{{ lesson.evidence.images.url }}" alt="{{ lesson.evidence.title }} evidence image">
+                        <span><span class="lesson-name">{{ lesson.evidence.title }}</span><span class="lesson-meta">Open {{ lesson.evidence.get_type_display }} details</span></span>
+                    </a>
+                </article>
+                {% endfor %}
+            </section>
+            {% endfor %}
+        </div>
+    </details>
+    {% empty %}
+    <div class="empty">No standards have been analyzed yet. Submit evidence to populate this library.</div>
+    {% endfor %}
+</main>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "app/base.html" %}
+
+{% block title %}RBMS CTE Department{% endblock %}
+
+{% block head %}
+<style>
+    :root { --ink: #17332e; --paper: #fffdf6; --orange: #df6231; --gold: #efbd4d; --mint: #d2e8da; --line: #d9d4c8; --muted: #61726d; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: radial-gradient(circle at 95% 10%, rgba(239, 189, 77, .4), transparent 27rem), var(--paper); font-family: "Manrope", sans-serif; }
+    a { color: inherit; }
+    main { max-width: 1220px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+    .topline { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .brand { color: var(--orange); font: 500 .72rem/1 "DM Mono", monospace; letter-spacing: .12em; text-transform: uppercase; }
+    .nav { display: flex; align-items: center; gap: 1rem; font-size: .8rem; font-weight: 700; }
+    .nav a { text-decoration: none; }
+    .nav a:hover { color: var(--orange); }
+    .button { display: inline-block; padding: .75rem .95rem; color: var(--paper); border-radius: .4rem; background: var(--ink); text-decoration: none; }
+    .button:hover { color: var(--paper); background: var(--orange); }
+    .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 2rem; align-items: end; min-height: 28rem; padding: 6rem 0 4rem; }
+    h1 { max-width: 760px; margin: 0; font: 600 clamp(3.4rem, 8vw, 7.4rem)/.88 "Fraunces", serif; letter-spacing: -.07em; }
+    .hero-copy { max-width: 28rem; margin-bottom: .4rem; color: var(--muted); font-size: 1rem; line-height: 1.7; }
+    .rule { width: 4rem; height: .35rem; margin: 1.5rem 0; background: var(--gold); }
+    .directory-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
+    h2 { margin: 0 0 1rem; font: 600 2rem/1 "Fraunces", serif; letter-spacing: -.04em; }
+    .directory-heading p { margin: 0 0 1rem; color: var(--muted); font: 500 .68rem/1 "DM Mono", monospace; letter-spacing: .08em; text-transform: uppercase; }
+    .year-filter { display: flex; align-items: center; gap: .55rem; margin: 0 0 1rem; }
+    .year-filter label { color: var(--muted); font: 500 .68rem/1 "DM Mono", monospace; letter-spacing: .08em; text-transform: uppercase; }
+    .year-filter select { min-height: 2.3rem; padding: .35rem .5rem; color: var(--ink); border: 1px solid var(--line); border-radius: .35rem; background: var(--paper); font: 700 .75rem "Manrope", sans-serif; }
+    .profiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: 1rem; }
+    .profile { position: relative; min-height: 17rem; overflow: hidden; border-radius: .8rem; background: var(--ink); }
+    .profile img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; opacity: .9; transition: transform .35s ease; }
+    .profile::after { position: absolute; inset: 0; content: ""; background: linear-gradient(0deg, rgba(14, 42, 36, .9), rgba(14, 42, 36, 0) 65%); }
+    .profile:hover img { transform: scale(1.05); }
+    .profile a { display: flex; position: absolute; z-index: 1; inset: 0; align-items: end; padding: 1.1rem; color: var(--paper); text-decoration: none; }
+    .profile-name { display: block; font: 600 1.45rem/1 "Fraunces", serif; }
+    .profile-meta { display: block; margin-top: .4rem; color: var(--mint); font: 500 .65rem/1 "DM Mono", monospace; letter-spacing: .08em; text-transform: uppercase; }
+    .class-list { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .6rem; }
+    .class-name { padding: .25rem .38rem; color: var(--ink); border-radius: .2rem; background: var(--gold); font: 500 .58rem/1 "DM Mono", monospace; letter-spacing: .03em; }
+    .empty { padding: 3rem; border: 1px dashed var(--line); color: var(--muted); text-align: center; }
+    @media (max-width: 720px) { main { padding-top: 1.3rem; } .hero { grid-template-columns: 1fr; min-height: 0; padding: 4rem 0; } .hero-copy { margin: 0; } .topline { align-items: flex-start; } .nav { flex-wrap: wrap; justify-content: flex-end; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<main>
+    <div class="topline">
+        <span class="brand">RBMS CTE Department</span>
+        <nav class="nav">
+            {% if user.is_authenticated %}
+            <a href="{% url 'portfolio' user.username %}">My portfolio</a>
+            <a class="button" href="{% url 'my-evidence' %}">Add evidence</a>
+            <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button type="submit">Log out</button></form>
+            {% else %}
+            <a href="{% url 'login' %}">Log in</a>
+            {% endif %}
+        </nav>
+    </div>
+
+    <section class="hero">
+        <div><h1>Career-ready learning, made visible.</h1></div>
+        <div class="hero-copy"><div class="rule"></div>Explore the evidence portfolios of the educators building applied learning experiences across the RBMS CTE Department.</div>
+    </section>
+
+    <section>
+        <div class="directory-heading"><h2>Our educators</h2><p>{% if selected_year %}{{ selected_year.name }} evidence{% else %}Open a portfolio{% endif %}</p></div>
+        {% if years %}
+        <form class="year-filter" method="get">
+            <label for="year">School year</label>
+            <select id="year" name="year" onchange="this.form.submit()">
+                {% for year in years %}<option value="{{ year.pk }}" {% if year == selected_year %}selected{% endif %}>{{ year.name }}{% if year.is_active %} (current){% endif %}</option>{% endfor %}
+            </select>
+        </form>
+        {% endif %}
+        <div class="profiles">
+            {% for profile in profiles %}
+            <article class="profile">
+                <img src="{{ profile.image.url }}" alt="{{ profile.display_name }}">
+                <a href="{% url 'portfolio' profile.user.username %}{% if selected_year %}?year={{ selected_year.pk }}{% endif %}">
+                    <span><span class="profile-name">{{ profile.display_name }}</span><span class="profile-meta">{{ profile.evidence_count }} item{{ profile.evidence_count|pluralize }} this year</span><span class="class-list">{% for teaching_class in profile.teaching_classes.all %}<span class="class-name">{{ teaching_class.name }}</span>{% endfor %}</span></span>
+                </a>
+            </article>
+            {% empty %}
+            <div class="empty">The educator directory will appear here as staff register their portfolios.</div>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+{% endblock %}
